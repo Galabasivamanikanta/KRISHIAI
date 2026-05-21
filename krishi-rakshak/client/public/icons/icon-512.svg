@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Krishi Rakshak icon">
+  <rect width="512" height="512" rx="96" fill="#16a34a"/>
+  <path d="M256 96c75 48 120 117 120 194 0 69-48 114-120 114s-120-45-120-114c0-77 45-146 120-194z" fill="#ffffff"/>
+  <path d="M256 154v226M190 266c42 0 66 21 66 58M322 228c-42 0-66 21-66 58" stroke="#16a34a" stroke-width="28" stroke-linecap="round" fill="none"/>
+</svg>

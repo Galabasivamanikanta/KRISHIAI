@@ -1,0 +1,308 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  background: #ffffff;
+  color: #16a34a;
+  font-size: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  min-height: 64px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 104px;
+  background: #ffffff;
+}
+
+.screen {
+  display: grid;
+  gap: 20px;
+}
+
+.screen h1 {
+  margin: 0;
+  color: #16a34a;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.top-row {
+  display: grid;
+  gap: 18px;
+}
+
+.brand-text,
+.assist-text,
+.label-text {
+  margin: 0;
+  color: #ca8a04;
+  font-weight: 800;
+}
+
+.language-selector {
+  display: grid;
+  gap: 8px;
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.language-selector select,
+.farmer-form select,
+.farmer-form textarea,
+.search-box input {
+  width: 100%;
+  border: 3px solid #16a34a;
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: #16a34a;
+  background: #ffffff;
+}
+
+.status-badge {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.status-badge.online {
+  background: #16a34a;
+}
+
+.status-badge.offline {
+  background: #dc2626;
+}
+
+.action-grid,
+.farmer-form,
+.stack-actions,
+.history-list {
+  display: grid;
+  gap: 16px;
+}
+
+.big-action,
+.large-button,
+.large-file-button {
+  display: flex;
+  min-height: 86px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 0;
+  border-radius: 18px;
+  padding: 18px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.green-action,
+.green-button {
+  background: #16a34a;
+}
+
+.yellow-action,
+.yellow-button {
+  background: #ca8a04;
+}
+
+.red-button {
+  background: #dc2626;
+}
+
+.camera-panel,
+.result-card,
+.crop-card,
+.history-card,
+.empty-state,
+.loading-box,
+.pesticide-box {
+  display: grid;
+  gap: 12px;
+  border: 3px solid #16a34a;
+  border-radius: 18px;
+  padding: 18px;
+  color: #16a34a;
+  background: #ffffff;
+}
+
+.camera-panel {
+  place-items: center;
+  text-align: center;
+}
+
+.large-file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.farmer-form label {
+  display: grid;
+  gap: 8px;
+  color: #16a34a;
+  font-weight: 900;
+}
+
+.result-row,
+.search-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.confidence-badge,
+.severity-badge {
+  display: inline-flex;
+  min-height: 64px;
+  align-items: center;
+  border-radius: 16px;
+  padding: 10px 14px;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.confidence-badge {
+  background: #16a34a;
+}
+
+.severity-badge {
+  background: #ca8a04;
+}
+
+.crop-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.crop-card span {
+  font-size: 2.4rem;
+}
+
+.crop-card h2,
+.history-card h2,
+.result-card h2,
+.pesticide-box h3 {
+  margin: 0;
+  color: #16a34a;
+}
+
+.crop-card p,
+.history-card p,
+.result-card p,
+.pesticide-box p,
+.empty-state p,
+.camera-panel p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.search-box {
+  border: 3px solid #ca8a04;
+  border-radius: 18px;
+  padding: 8px 12px;
+  color: #ca8a04;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+}
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px;
+  background: #ffffff;
+  border-top: 4px solid #16a34a;
+}
+
+.bottom-nav a {
+  display: grid;
+  min-height: 76px;
+  place-items: center;
+  border-radius: 16px;
+  color: #16a34a;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.bottom-nav a.active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 680px) {
+  .top-row {
+    grid-template-columns: 1fr 220px;
+    align-items: start;
+  }
+
+  .action-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

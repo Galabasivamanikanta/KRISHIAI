@@ -1,0 +1,15 @@
+{
+  "name": "krishi-rakshak-monorepo",
+  "private": true,
+  "scripts": {
+    "seed": "cd krishi-rakshak/server && npm run seed",
+    "start": "npm run server:start",
+    "dev": "npm run server:dev",
+    "client:dev": "cd krishi-rakshak/client && npm run dev",
+    "client:build": "cd krishi-rakshak/client && npm run build",
+    "server:install": "cd krishi-rakshak/server && npm install",
+    "server:start": "cd krishi-rakshak/server && npm start",
+    "server:dev": "cd krishi-rakshak/server && npm run dev",
+    "ai:dev": "cd krishi-rakshak/ai-service && uvicorn main:app --reload --host 0.0.0.0 --port 8000"
+  }
+}
