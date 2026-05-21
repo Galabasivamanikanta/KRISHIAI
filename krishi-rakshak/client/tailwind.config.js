@@ -3,15 +3,26 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      colors: {
-        krishiGreen: '#16a34a',
-        krishiYellow: '#ca8a04',
-        krishiRed: '#dc2626'
+      screens: {
+        xs: '380px',
+        '3xl': '1920px',
       },
-      fontSize: {
-        base: '18px'
-      }
-    }
+      colors: {
+        krishi: {
+          green: '#16a34a',
+          'green-dark': '#15803d',
+          yellow: '#ca8a04',
+          red: '#dc2626',
+          cream: '#f0fdf4',
+        },
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+      },
+      maxWidth: {
+        app: '90rem',
+      },
+    },
   },
-  plugins: []
+  plugins: [],
 };

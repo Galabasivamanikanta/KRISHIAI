@@ -6,7 +6,7 @@ const PredictionSchema = new mongoose.Schema({
   cropType: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop', required: true },
   symptoms: { type: String, required: false },
   language: { type: String, required: true },
-  predictedDisease: { type: mongoose.Schema.Types.ObjectId, ref: 'Disease', required: true },
+  predictedDisease: { type: mongoose.Schema.Types.ObjectId, ref: 'Disease', default: null },
   confidence: { type: Number, required: true },
   aiResponse: { type: Object, default: {} },
   timestamp: { type: Date, default: Date.now },

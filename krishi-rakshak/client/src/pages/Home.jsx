@@ -1,97 +1,72 @@
-import { BookOpen, Camera, Mic, Sprout } from 'lucide-react';
+import { BookOpen, Camera, Mic, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import LanguageSelector from '../components/LanguageSelector.jsx';
-import { speechLanguageMap } from '../i18n/languages.js';
+import PageCard from '../components/PageCard.jsx';
+import useVoice from '../hooks/useVoice.js';
 
 function Home() {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const { speak } = useVoice();
 
-  const speakGreeting = () => {
-    const utterance = new SpeechSynthesisUtterance(t('greeting'));
-    utterance.lang = speechLanguageMap[i18n.language] || 'en-IN';
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { 
-      opacity: 1,
-      transition: { staggerChildren: 0.1 }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { 
-      y: 0, 
-      opacity: 1,
-      transition: { type: 'spring', stiffness: 300, damping: 24 }
-    }
-  };
+  const features = [
+    {
+      icon: Camera,
+      label: t('capture_photo'),
+      desc: t('camera_permission'),
+      path: '/diagnose',
+      variant: 'btn-primary',
+    },
+    {
+      icon: Mic,
+      label: t('speak_query'),
+      desc: t('app_tagline'),
+      action: () => speak(t('greeting')),
+      variant: 'btn-accent',
+    },
+    {
+      icon: BookOpen,
+      label: t('crop_library'),
+      desc: t('search_placeholder'),
+      path: '/library',
+      variant: 'btn-outline',
+    },
+  ];
 
   return (
-    <motion.section 
-      className="glass-panel"
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-    >
-      <motion.div className="flex justify-between items-start mb-8" variants={itemVariants}>
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Sprout className="text-emerald-500" size={28} />
-            <p className="text-brand font-bold text-lg tracking-wide uppercase">Krishi Rakshak</p>
-          </div>
-          <h1 className="heading-1">{t('greeting')}</h1>
-          <p className="text-slate-500 mt-2 font-medium">Your AI Crop Assistant</p>
+    <div className="home-page">
+      <div className="hero-banner">
+        <div className="flex items-center gap-2 mb-2 opacity-90">
+          <Sparkles size={20} />
+          <span className="text-sm font-bold uppercase tracking-wide">AI Powered</span>
         </div>
-        <div className="w-32">
-          <LanguageSelector />
-        </div>
-      </motion.div>
+        <h1 className="heading-1">{t('greeting')}</h1>
+        <p className="subtitle">{t('photo_only_hint')}</p>
+      </div>
 
-      <motion.div className="grid gap-4 mt-8" variants={containerVariants}>
-        <motion.button 
-          type="button" 
-          className="btn-primary" 
-          onClick={() => navigate('/diagnose')}
-          variants={itemVariants}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Camera size={28} />
-          <span>{t('capture_photo')}</span>
-        </motion.button>
-        
-        <motion.button 
-          type="button" 
-          className="btn-accent" 
-          onClick={speakGreeting}
-          variants={itemVariants}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Mic size={28} />
-          <span>{t('speak_query')}</span>
-        </motion.button>
-        
-        <motion.button 
-          type="button" 
-          className="btn-outline" 
-          onClick={() => navigate('/library')}
-          variants={itemVariants}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <BookOpen size={28} />
-          <span>{t('crop_library')}</span>
-        </motion.button>
-      </motion.div>
-    </motion.section>
+      <PageCard>
+        <h2 className="heading-2 mb-4">Quick actions</h2>
+        <div className="home-hero-grid">
+          {features.map(({ icon: Icon, label, desc, path, action, variant }, i) => (
+            <motion.button
+              key={label}
+              type="button"
+              className={`home-feature-card ${variant}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => (action ? action() : navigate(path))}
+            >
+              <Icon size={36} strokeWidth={2} />
+              <span className="font-extrabold text-lg leading-tight">{label}</span>
+              <span className="text-sm font-medium opacity-80 line-clamp-2">{desc}</span>
+            </motion.button>
+          ))}
+        </div>
+      </PageCard>
+    </div>
   );
 }
 

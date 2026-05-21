@@ -1,109 +1,86 @@
-import { Camera, ImagePlus, Mic, Search, ScanLine } from 'lucide-react';
+import { ScanLine, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import toast from 'react-hot-toast';
+import CameraCapture from '../components/CameraCapture.jsx';
+import PageCard from '../components/PageCard.jsx';
+import useCamera from '../hooks/useCamera.js';
 import useOffline from '../hooks/useOffline.js';
-import { predictDiseaseFastAPI } from '../services/api.js';
+import { predictFromImage } from '../services/api.js';
 
 function Diagnose() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { online } = useOffline();
-  
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+  const { webcamRef, imageFile, imagePreview, compressing, processFile, captureFromWebcam } = useCamera();
   const [loading, setLoading] = useState(false);
-
-  const handleImageChange = (event) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
 
   const analyze = async (event) => {
     event.preventDefault();
     if (!imageFile) {
-      toast.error('Please upload an image first.');
+      toast.error(t('photo_required'));
       return;
     }
-    
+
     setLoading(true);
     try {
-      const result = await predictDiseaseFastAPI(imageFile);
-      navigate('/result', {
-        state: {
-          disease: result.disease,
-          confidence: (result.confidence * 100).toFixed(1),
-          rawClass: result.raw_class,
-          imagePreview
-        }
-      });
+      if (online) {
+        const data = await predictFromImage({
+          imageFile,
+          language: i18n.language,
+        });
+        navigate('/result', { state: { ...data, imagePreview } });
+        return;
+      }
+
+      toast.error(t('no_internet_msg'));
     } catch (error) {
       console.error(error);
-      toast.error('Failed to analyze image. Ensure AI Service is running.');
+      const msg = error.response?.data?.error || t('error_msg');
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <motion.section 
-      className="glass-panel"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      <h1 className="heading-1 mb-2">{t('camera')}</h1>
-      <p className="text-slate-500 font-medium mb-6">
-        {online ? t('camera_permission') : t('no_internet_msg')}
-      </p>
-
-      <form className="flex flex-col gap-6" onSubmit={analyze}>
-        <div className="relative border-4 border-dashed border-emerald-300 rounded-3xl p-8 bg-emerald-50/50 flex flex-col items-center justify-center text-center overflow-hidden">
-          {loading && <div className="camera-scanner" />}
-          
-          {imagePreview ? (
-            <img src={imagePreview} alt="Preview" className="max-h-64 rounded-xl object-cover shadow-md z-10" />
-          ) : (
-            <motion.div 
-              className="flex flex-col items-center text-emerald-600"
-              whileHover={{ scale: 1.05 }}
-            >
-              <Camera size={64} className="mb-4 opacity-80" />
-              <p className="font-semibold text-lg">{t('photo_from_gallery')}</p>
-            </motion.div>
-          )}
-
-          <label className="absolute inset-0 w-full h-full cursor-pointer z-20">
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageChange}
-              disabled={loading}
-            />
-          </label>
+    <form className="diagnose-page" onSubmit={analyze}>
+      <div className="hero-banner mb-4">
+        <div className="flex items-center gap-2 mb-2 opacity-90">
+          <Sparkles size={20} />
+          <span className="text-sm font-bold">{t('auto_detect')}</span>
         </div>
+        <p className="subtitle !text-white/90 !mb-0">{t('photo_only_hint')}</p>
+      </div>
 
-        <motion.button 
-          type="submit" 
-          className="btn-primary"
-          disabled={loading || !imageFile}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+      <PageCard>
+        <CameraCapture
+          webcamRef={webcamRef}
+          imagePreview={imagePreview}
+          loading={loading || compressing}
+          onCapture={captureFromWebcam}
+          onGallerySelect={(e) => processFile(e.target.files?.[0])}
+        />
+
+        <button
+          type="submit"
+          className="btn-primary w-full mt-6"
+          disabled={loading || compressing || !imageFile}
         >
           {loading ? (
-            <ScanLine size={28} className="animate-pulse-slow" />
+            <ScanLine size={28} className="animate-pulse" />
           ) : (
-            <Search size={28} />
+            <ScanLine size={28} />
           )}
-          <span>{loading ? 'Analyzing with AI...' : t('analyze')}</span>
-        </motion.button>
-      </form>
-    </motion.section>
+          <span>{loading ? t('loading') : t('analyze')}</span>
+        </button>
+
+        {!online && (
+          <p className="text-center text-amber-700 font-semibold mt-4">{t('no_internet_msg')}</p>
+        )}
+      </PageCard>
+    </form>
   );
 }
 

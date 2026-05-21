@@ -5,12 +5,6 @@ import te from './locales/te.json';
 import hi from './locales/hi.json';
 import mr from './locales/mr.json';
 import kn from './locales/kn.json';
-import ta from './locales/ta.json';
-import ml from './locales/ml.json';
-import bn from './locales/bn.json';
-import gu from './locales/gu.json';
-import pa from './locales/pa.json';
-import or from './locales/or.json';
 
 const savedLanguage = localStorage.getItem('krishi_language') || 'te';
 
@@ -21,18 +15,10 @@ i18n.use(initReactI18next).init({
     hi: { translation: hi },
     mr: { translation: mr },
     kn: { translation: kn },
-    ta: { translation: ta },
-    ml: { translation: ml },
-    bn: { translation: bn },
-    gu: { translation: gu },
-    pa: { translation: pa },
-    or: { translation: or }
   },
   lng: savedLanguage,
   fallbackLng: 'en',
-  interpolation: {
-    escapeValue: false
-  }
+  interpolation: { escapeValue: false },
 });
 
 i18n.on('languageChanged', (language) => {

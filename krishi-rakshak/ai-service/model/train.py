@@ -1,100 +1,152 @@
-import os
+"""
+Train image-only crop + disease classifier (PlantVillage).
+
+Farmer workflow after training:
+  - Upload/capture ONE leaf photo
+  - Model predicts class like "Tomato___Late_blight"
+  - App shows crop name + disease + all diseases for that crop
+
+Dataset folder structure (required):
+  color/
+    Tomato___Late_blight/
+      img1.JPG
+    Tomato___healthy/
+    Potato___Early_blight/
+    ...
+
+Set PLANTVILLAGE_DIR env var or edit DATA_DIR below.
+"""
+
 import json
+import os
+from pathlib import Path
+
 import tensorflow as tf
-from tensorflow.keras.applications import MobileNetV2
-from tensorflow.keras.layers import Dense, GlobalAveragePooling2D, Dropout
+from tensorflow.keras.applications import EfficientNetB0
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
+from tensorflow.keras.layers import Dense, Dropout, GlobalAveragePooling2D
 from tensorflow.keras.models import Model
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
-# Configuration
-DATA_DIR = r"C:\Users\sivam\Downloads\archive\plantvillage dataset\color"
-MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
-MODEL_PATH = os.path.join(MODEL_DIR, "plant_disease_model.h5")
-CLASSES_PATH = os.path.join(MODEL_DIR, "class_indices.json")
+# ── Configure dataset path ──
+DATA_DIR = os.environ.get(
+    "PLANTVILLAGE_DIR",
+    r"C:\Users\sivam\Downloads\archive\plantvillage dataset\color",
+)
+MODEL_DIR = Path(__file__).resolve().parent.parent / "models"
+MODEL_PATH = MODEL_DIR / "efficientnet_plant_disease.h5"
+CLASSES_PATH = MODEL_DIR / "class_indices.json"
 
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-EPOCHS = 5
+EPOCHS = int(os.environ.get("TRAIN_EPOCHS", "10"))
+
+
+def build_model(num_classes):
+    base = EfficientNetB0(
+        weights="imagenet",
+        include_top=False,
+        input_shape=(*IMG_SIZE, 3),
+    )
+    base.trainable = False
+
+    x = base.output
+    x = GlobalAveragePooling2D()(x)
+    x = Dropout(0.4)(x)
+    outputs = Dense(num_classes, activation="softmax")(x)
+
+    model = Model(inputs=base.input, outputs=outputs)
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        loss="categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+    return model, base
+
 
 def main():
-    print(f"Loading data from: {DATA_DIR}")
-    
-    # Ensure model directory exists
-    os.makedirs(MODEL_DIR, exist_ok=True)
+    if not os.path.isdir(DATA_DIR):
+        print(f"ERROR: Dataset not found at:\n  {DATA_DIR}")
+        print("Download PlantVillage dataset and set PLANTVILLAGE_DIR environment variable.")
+        return
 
-    # Data Augmentation & Generators
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Dataset: {DATA_DIR}")
+    print(f"Output model: {MODEL_PATH}")
+
     datagen = ImageDataGenerator(
-        rescale=1./255,
-        validation_split=0.2, # 80% train, 20% validation
-        rotation_range=20,
-        width_shift_range=0.2,
-        height_shift_range=0.2,
+        rescale=1.0 / 255,
+        validation_split=0.2,
+        rotation_range=25,
+        width_shift_range=0.15,
+        height_shift_range=0.15,
         zoom_range=0.2,
-        horizontal_flip=True
+        horizontal_flip=True,
+        brightness_range=[0.8, 1.2],
     )
 
-    train_generator = datagen.flow_from_directory(
+    train_gen = datagen.flow_from_directory(
         DATA_DIR,
         target_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
-        class_mode='categorical',
-        subset='training'
+        class_mode="categorical",
+        subset="training",
+        shuffle=True,
     )
 
-    val_generator = datagen.flow_from_directory(
+    val_gen = datagen.flow_from_directory(
         DATA_DIR,
         target_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
-        class_mode='categorical',
-        subset='validation'
+        class_mode="categorical",
+        subset="validation",
+        shuffle=False,
     )
 
-    # Save class indices for inference
-    class_indices = {v: k for k, v in train_generator.class_indices.items()}
-    with open(CLASSES_PATH, 'w') as f:
-        json.dump(class_indices, f, indent=4)
-    print(f"Saved class indices to: {CLASSES_PATH}")
-    print(f"Number of classes: {len(class_indices)}")
+    # class_indices: {0: "Tomato___Late_blight", ...} for inference
+    class_indices = {str(v): k for k, v in train_gen.class_indices.items()}
+    with open(CLASSES_PATH, "w", encoding="utf-8") as f:
+        json.dump(class_indices, f, indent=2)
+    print(f"Classes: {len(class_indices)} → saved {CLASSES_PATH}")
 
-    # Model Building (Transfer Learning with MobileNetV2)
-    base_model = MobileNetV2(
-        weights='imagenet',
-        include_top=False,
-        input_shape=(224, 224, 3)
-    )
-    
-    # Freeze the base model
-    base_model.trainable = False
+    model, base = build_model(train_gen.num_classes)
 
-    x = base_model.output
-    x = GlobalAveragePooling2D()(x)
-    x = Dropout(0.5)(x)
-    predictions = Dense(train_generator.num_classes, activation='softmax')(x)
+    callbacks = [
+        EarlyStopping(patience=3, restore_best_weights=True, monitor="val_accuracy"),
+        ReduceLROnPlateau(patience=2, factor=0.5),
+        ModelCheckpoint(str(MODEL_PATH), save_best_only=True, monitor="val_accuracy"),
+    ]
 
-    model = Model(inputs=base_model.input, outputs=predictions)
-
-    # Compile the model
-    model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
-        loss='categorical_crossentropy',
-        metrics=['accuracy']
-    )
-
-    # Train the model
-    print("Starting training...")
+    print("Phase 1: train top layers (frozen EfficientNet)...")
     history = model.fit(
-        train_generator,
+        train_gen,
         epochs=EPOCHS,
-        validation_data=val_generator
+        validation_data=val_gen,
+        callbacks=callbacks,
     )
 
-    # Save the model
+    print("Phase 2: fine-tune last 30 layers...")
+    base.trainable = True
+    for layer in base.layers[:-30]:
+        layer.trainable = False
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-4),
+        loss="categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+    model.fit(
+        train_gen,
+        epochs=max(3, EPOCHS // 2),
+        validation_data=val_gen,
+        callbacks=callbacks,
+    )
+
     model.save(MODEL_PATH)
-    print(f"Model saved successfully to: {MODEL_PATH}")
-    
-    # Print final accuracy
-    val_acc = history.history['val_accuracy'][-1]
-    print(f"Training Complete! Final Validation Accuracy: {val_acc*100:.2f}%")
+    acc = max(history.history.get("val_accuracy", [0]))
+    print(f"\nDone! Model saved: {MODEL_PATH}")
+    print(f"Best validation accuracy: {acc * 100:.1f}%")
+    print("Restart AI service — /health should show mock_mode: false")
+
 
 if __name__ == "__main__":
     main()

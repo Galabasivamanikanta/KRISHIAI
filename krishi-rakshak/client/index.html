@@ -1,20 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Krishi Rakshak</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#15803d" />
+    <meta name="description" content="Krishi Rakshak — AI crop disease diagnosis for Indian farmers" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Krishi Rakshak | కృషి రక్షక్</title>
   </head>
   <body>
     <div id="root"></div>
-    <script>
-      window.addEventListener('error', function(e) {
-        document.body.innerHTML = '<div style="color: red; padding: 20px; font-family: sans-serif; word-wrap: break-word; font-size: 14px; z-index: 99999; position: relative;"><h3>App Crashed!</h3><pre>' + e.error.stack + '</pre></div>';
-      });
-      window.addEventListener('unhandledrejection', function(e) {
-        document.body.innerHTML = '<div style="color: red; padding: 20px; font-family: sans-serif; word-wrap: break-word; font-size: 14px; z-index: 99999; position: relative;"><h3>Promise Rejected!</h3><pre>' + (e.reason && e.reason.stack ? e.reason.stack : e.reason) + '</pre></div>';
-      });
-    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
