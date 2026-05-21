@@ -7,7 +7,7 @@ import {
   getPredictions,
   predictDisease
 } from '../controllers/predictController.js';
-import { authenticate, optionalAuth } from '../middleware/auth.js';
+import { authenticate, optionalAuth } from '../middleware/authMiddleware.js';
 import { predictLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();

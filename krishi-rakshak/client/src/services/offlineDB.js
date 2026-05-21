@@ -73,6 +73,7 @@ export async function syncAllData({ force = false } = {}) {
   };
 }
 
+
 export async function getOfflineCrops() {
   return db.crops.orderBy('name_en').toArray();
 }
@@ -102,8 +103,9 @@ export async function syncQueuedPredictions() {
   const queued = await db.predictions
     .where('synced')
     .equals(false)
-    .and((prediction) => prediction.serverPayload)
+    .filter((prediction) => Boolean(prediction.serverPayload))
     .toArray();
+
 
   let synced = 0;
 

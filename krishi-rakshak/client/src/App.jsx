@@ -19,11 +19,15 @@ function BottomNav() {
   ];
 
   return (
-    <nav className="bottom-nav" aria-label="Main navigation">
+    <nav className="modern-nav" aria-label="Main navigation">
       {links.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-          <Icon size={26} />
-          <span>{label}</span>
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+          {({ isActive }) => (
+            <>
+              <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+              <span>{label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

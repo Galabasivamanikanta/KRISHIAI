@@ -7,6 +7,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.addEventListener('error', function(e) {
+        document.body.innerHTML = '<div style="color: red; padding: 20px; font-family: sans-serif; word-wrap: break-word; font-size: 14px; z-index: 99999; position: relative;"><h3>App Crashed!</h3><pre>' + e.error.stack + '</pre></div>';
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        document.body.innerHTML = '<div style="color: red; padding: 20px; font-family: sans-serif; word-wrap: break-word; font-size: 14px; z-index: 99999; position: relative;"><h3>Promise Rejected!</h3><pre>' + (e.reason && e.reason.stack ? e.reason.stack : e.reason) + '</pre></div>';
+      });
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

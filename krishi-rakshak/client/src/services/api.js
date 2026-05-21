@@ -57,6 +57,7 @@ export async function login(phone, password) {
   return response.data;
 }
 
+
 export async function register(userData) {
   const response = await api.post('/api/auth/register', userData);
   setAuthToken(response.data.token);
@@ -65,5 +66,17 @@ export async function register(userData) {
 
 export async function getMe() {
   const response = await api.get('/api/auth/me');
+  return response.data;
+}
+
+export async function predictDiseaseFastAPI(imageFile) {
+  const formData = new FormData();
+  formData.append('file', imageFile);
+  // Pointing to the FastAPI backend running on port 8000
+  const response = await axios.post('http://localhost:8000/predict', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    }
+  });
   return response.data;
 }
